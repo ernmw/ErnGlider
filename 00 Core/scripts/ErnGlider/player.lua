@@ -57,7 +57,7 @@ input.registerTriggerHandler("Jump", async:callback(
                         interfaces.ErnGliderGlider.apply()
                     end
                 else
-                    if settings.surf.enable and settings.glider.enableSurfJumpControl then
+                    if settings.surf.enable and settings.surf.enableSurfJumpControl then
                         interfaces.ErnGliderSurf.apply()
                     end
                 end
