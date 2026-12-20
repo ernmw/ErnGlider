@@ -23,25 +23,15 @@ local util = require('openmw.util')
 local async = require("openmw.async")
 local types = require('openmw.types')
 local input = require('openmw.input')
-local controls = require('openmw.interfaces').Controls
-local nearby = require('openmw.nearby')
 local animation = require('openmw.animation')
 local interfaces = require("openmw.interfaces")
 local settings = require("scripts.ErnGlider.settings")
 
-local function warn360()
-    local storage = require('openmw.storage')
-    -- This is a setting group in the OMW camera script.
-    -- The individual setting we're interested in is 'move360'
-    local thirdPersonGroup = "SettingsOMWCameraThirdPerson"
-    local move360Enabled = storage.playerSection(thirdPersonGroup):get("move360")
-    if move360Enabled then
-        local localization = core.l10n(MOD_NAME)
-        local ui = require('openmw.ui')
-        ui.showMessage(localization("move360Warning"))
-    end
-end
-warn360()
+local storage = require('openmw.storage')
+-- This is a setting group in the OMW camera script.
+-- The individual setting we're interested in is 'move360'
+local thirdPersonGroup = "SettingsOMWCameraThirdPerson"
+local camSection = storage.playerSection(thirdPersonGroup)
 
 input.registerTriggerHandler("Jump", async:callback(
     function()
@@ -60,16 +50,29 @@ input.registerTriggerHandler("Jump", async:callback(
 
         -- apply special movement
         if animation.isPlaying(pself, "jump") then
-            if pself.controls.movement > settings.main.deadzone then
-                -- no forward movement action on purpose.
-                -- people like bunny hopping.
-            elseif pself.controls.movement < -1 * settings.main.deadzone then
-                if settings.surf.enable and settings.surf.enableSurfJumpControl then
-                    interfaces.ErnGliderSurf.apply()
+            local move360Enabled = camSection:get("move360")
+            if move360Enabled then
+                if pself.controls.movement > settings.main.deadzone then
+                    if settings.glider.enable and settings.glider.enableGlideJumpControl then
+                        interfaces.ErnGliderGlider.apply()
+                    end
+                else
+                    if settings.surf.enable and settings.glider.enableSurfJumpControl then
+                        interfaces.ErnGliderSurf.apply()
+                    end
                 end
             else
-                if settings.glider.enable and settings.glider.enableGlideJumpControl then
-                    interfaces.ErnGliderGlider.apply()
+                if pself.controls.movement > settings.main.deadzone then
+                    -- no forward movement action on purpose.
+                    -- people like bunny hopping.
+                elseif pself.controls.movement < -1 * settings.main.deadzone then
+                    if settings.surf.enable and settings.surf.enableSurfJumpControl then
+                        interfaces.ErnGliderSurf.apply()
+                    end
+                else
+                    if settings.glider.enable and settings.glider.enableGlideJumpControl then
+                        interfaces.ErnGliderGlider.apply()
+                    end
                 end
             end
         end
