@@ -39,9 +39,6 @@ onlyUseEquippedShieldName: "Equipped Shield Only"
 onlyUseEquippedShieldDescription: "Disable to use the highest-durability shield in your inventory if you have no shield equipped."
 shieldBroke: "{shield} broke!"
 
-
-move360Warning: "Glider won't function correctly since you've enabled the 'Move 360' camera setting."
-
 # CHIM Tricky stuff
 kph: "{value} kph"
 dropToast: "{height}m Drop!"
