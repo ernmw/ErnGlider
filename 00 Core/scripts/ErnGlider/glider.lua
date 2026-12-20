@@ -27,9 +27,10 @@ local controls           = require('openmw.interfaces').Controls
 local nearby             = require('openmw.nearby')
 local animation          = require('openmw.animation')
 local aux_util           = require('openmw_aux.util')
+local debug = require('openmw.debug')
 local interfaces         = require("openmw.interfaces")
 local settings           = require("scripts.ErnGlider.settings")
-local updraftShader      = require("scripts.ErnGlider.updraftshader")
+local updraftShader = require("scripts.ErnGlider.updraftshader")
 
 local glideranim         = require("scripts.ErnGlider.glideranim")
 
@@ -202,6 +203,7 @@ local function canApply()
             return false
         end
     end
+
     local levitateEffect = types.Actor.activeEffects(pself):getEffect(core.magic.EFFECT_TYPE.Levitate)
     if (levitateEffect ~= nil) and (levitateEffect.magnitude > 0) then
         settings.debugPrint("canApply gilder: levitating")
@@ -413,6 +415,13 @@ interfaces.AnimationController.addPlayBlendedAnimationHandler(function()
     end
 end)
 
+--- cancel out storm animation when gliding
+interfaces.AnimationController.addPlayBlendedAnimationHandler(function(groupname, options)
+    if persist.applied and groupname == "idlestorm" then
+        options.priority = animation.PRIORITY.Default
+    end
+end)
+
 local function onUpdate(dt)
     if dt == 0 then return end
     if persist.applied then
@@ -434,6 +443,9 @@ local function onUpdate(dt)
 
         -- only remove whole units of fatigue
         fatigueDebt = fatigueDebt + (naturalFatigueRegenRate() + settings.glider.fatigueCost) * dt
+        if debug.isGodMode() then
+            fatigueDebt = 0
+        end
         if fatigueDebt > 1 then
             local whole = math.floor(fatigueDebt)
             fatigueDebt = fatigueDebt - whole
@@ -480,7 +492,6 @@ local function onUpdate(dt)
             updraftShaderInst:setEnabled(false)
         end
 
-        -- Управление видимостью планера при смене камеры (с защитой pcall)
         if currentMode == camera.MODE.FirstPerson then
             if vfxState ~= "hidden" then
                 pcall(function() animation.removeVfx(pself, "glider") end)
@@ -489,7 +500,7 @@ local function onUpdate(dt)
         else
             if vfxState == "hidden" then
                 vfxState = "waiting_to_show"
-                vfxTimer = 0.11 -- Уменьшенная микро-пауза (110 мс)
+                vfxTimer = 0.11
             elseif vfxState == "waiting_to_show" then
                 vfxTimer = vfxTimer - dt
                 if vfxTimer <= 0 then
