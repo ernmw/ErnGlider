@@ -185,6 +185,12 @@ local function applyVFX()
 end
 
 local function applySurfSpell()
+    for _, cspell in pairs(types.Actor.spells(pself)) do
+        if cspell.id == surfSpell then
+            --- already applied
+            return
+        end
+    end
     pself.type.activeSpells(pself):add({
         id = surfSpell,
         effects = { 0, 1, 2, 3 },

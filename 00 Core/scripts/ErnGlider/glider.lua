@@ -128,6 +128,12 @@ local sounds = {
 
 local function applyGlideSpell(currentGlider)
     local spell = glideSpells[currentGlider]
+    for _, cspell in pairs(types.Actor.spells(pself)) do
+        if cspell.id == spell then
+            --- already applied
+            return
+        end
+    end
     pself.type.activeSpells(pself):add({
         id = spell,
         effects = { 0, 1 },
