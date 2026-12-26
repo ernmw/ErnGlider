@@ -403,7 +403,7 @@ local rayCastDelay = 0
 
 -- taitechnic's fix to stop animation transition during view change.
 local inFirstPerson
-interfaces.AnimationController.addPlayBlendedAnimationHandler(function()
+interfaces.AnimationController.addPlayBlendedAnimationHandler(function(groupname, options)
     local inFirst = camera.getMode() == camera.MODE.FirstPerson
     -- check if camera has just been switched into or out of First Person
     if inFirst ~= inFirstPerson then
@@ -413,12 +413,9 @@ interfaces.AnimationController.addPlayBlendedAnimationHandler(function()
             animate()
         end
     end
-end)
-
---- cancel out storm animation when gliding
-interfaces.AnimationController.addPlayBlendedAnimationHandler(function(groupname, options)
+    -- when gliding, play storm animation with a zero blend mask, so that it plays but doesn't show
     if persist.applied and groupname == "idlestorm" then
-        options.priority = animation.PRIORITY.Default
+        options.blendMask = 0
     end
 end)
 
